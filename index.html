@@ -1,0 +1,205 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
+  <meta name="theme-color" content="#ffd6e2" />
+  <title>A little cinema, just for you 🍿</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Bebas+Neue&family=Gaegu:wght@400;700&family=M+PLUS+Rounded+1c:wght@400;500;700;800&family=Sniglet:wght@400;800&display=swap" rel="stylesheet" />
+  <link rel="icon" href="data:image/svg+xml,<svg xmlns=%22http://www.w3.org/2000/svg%22 viewBox=%220 0 100 100%22><text y=%22.9em%22 font-size=%2290%22>🍿</text></svg>" />
+  <link rel="stylesheet" href="style.css" />
+</head>
+<body>
+
+  <div class="floaties" id="floaties"></div>
+
+  <!-- 1. The little cinema from outside -->
+  <section class="scene active" id="door">
+    <p class="door-title" id="door-title"></p>
+    <div class="shop">
+      <div class="sign"><b>Mochi's</b><span>tiny birthday cinema</span></div>
+      <div class="awning"></div>
+      <div class="front">
+        <div class="window">
+          <div class="posters" id="posters"></div>
+          <div class="peek" id="peek"></div>
+          <span class="window-shine"></span>
+        </div>
+        <div class="door-wrap">
+          <button class="door" id="door-btn" aria-label="Open the door">
+            <span class="door-inside"></span>
+            <span class="door-panel"><i class="door-window"></i><i class="door-knob"></i></span>
+            <span class="open-sign">open ♡</span>
+          </button>
+          <span class="mat">welcome</span>
+        </div>
+      </div>
+    </div>
+    <p class="door-hint">tap the door to come in</p>
+  </section>
+
+  <!-- 2. Inside: the theater -->
+  <section class="scene" id="theater">
+    <div class="room"></div>
+    <div class="valance"></div>
+    <div class="dimmer" id="dimmer"></div>
+
+    <div class="marquee" id="marquee"><small>now showing</small><b id="marquee-title"></b></div>
+
+    <div class="stage">
+      <div class="frame">
+        <div class="screen" id="screen">
+
+          <!-- projector warming up -->
+          <div class="scr scr-off active" id="scr-off"><span class="grain"></span></div>
+
+          <!-- opening logo -->
+          <div class="scr scr-intro" id="scr-intro">
+            <div class="intro-glow"></div>
+            <div class="intro-letter" id="intro-letter"></div>
+            <div class="intro-ribbons" id="intro-ribbons"></div>
+            <p class="intro-presents" id="intro-presents"></p>
+          </div>
+
+          <!-- the streaming-style home page -->
+          <div class="scr scr-browse" id="scr-browse">
+            <header class="br-top">
+              <b class="br-logo" id="br-logo"></b>
+              <nav class="br-nav"><span class="on">Home</span><span data-jump="media-rows">Memories</span><span data-jump="row-reasons">Reasons</span><span data-jump="row-tickets">Tickets</span><span data-jump="credits">Letter</span></nav>
+              <span class="br-avatar" id="br-avatar"></span>
+            </header>
+            <div class="billboard">
+              <div class="bb-img" id="bb-img"></div>
+              <div class="bb-fade"></div>
+              <div class="bb-text">
+                <p class="bb-tag"><span>✦</span> a birthday special</p>
+                <h1 class="bb-title"><small>Happy Birthday</small><span id="bb-name"></span></h1>
+                <p class="bb-meta" id="bb-meta"></p>
+                <p class="bb-desc" id="bb-desc"></p>
+                <div class="bb-btns">
+                  <button class="sbtn white" id="play-all">▶ Play</button>
+                  <button class="sbtn grey" id="open-letter">✉ My Letter</button>
+                </div>
+              </div>
+              <button class="bb-watch" id="bb-watch" aria-label="Watch our movie full screen"><span>▶</span> watch full screen</button>
+            </div>
+            <div id="media-rows"></div>
+            <section class="row" id="row-reasons"><h3>Reasons I Love You <small>tap a card to flip it</small></h3><div class="track" id="track-reasons"></div></section>
+            <section class="row" id="row-tickets"><h3>Love Tickets <small>tap one to claim it · they never expire</small></h3><div class="track" id="track-tickets"></div></section>
+            <section class="row"><h3>Don't Miss</h3><div class="track"><button class="tile tile-credits" id="tile-credits"><span>✉</span><b>the end credits</b><small>a letter, just for you</small></button></div></section>
+          </div>
+
+          <!-- player -->
+          <div class="scr scr-player" id="scr-player">
+            <div class="pl-media" id="pl-media"></div>
+            <div class="pl-top">
+              <button class="pl-back" id="pl-back">‹ back</button>
+              <div class="pl-bars" id="pl-bars"></div>
+            </div>
+            <p class="pl-caption" id="pl-caption"></p>
+            <button class="pl-like" id="pl-like" aria-label="Love this">♡</button>
+            <span class="dbl-heart" id="dbl-heart">♥</span>
+            <button class="pl-arrow prev" id="pl-prev" aria-label="Previous">‹</button>
+            <button class="pl-arrow next" id="pl-next" aria-label="Next">›</button>
+          </div>
+
+          <!-- credits + the letter -->
+          <div class="scr scr-credits" id="scr-credits">
+            <div class="cr-window"><div class="cr-roll" id="cr-roll"></div></div>
+            <!-- the letter -->
+            <div class="lt-scene" id="lt-scene">
+              <div class="lt-env" id="lt-env">
+                <span class="lt-back"></span>
+                <span class="lt-flap"></span>
+                <span class="lt-front"></span>
+                <span class="lt-seal">♥</span>
+              </div>
+              <div class="lt-paper" id="lt-paper">
+                <span class="lt-tape"></span>
+                <span class="lt-stamp"></span>
+                <p class="lt-to" id="lt-to"></p>
+                <div class="lt-lines" id="lt-lines"></div>
+                <p class="lt-sign" id="lt-sign"></p>
+                <span class="lt-doodle d1">♡</span><span class="lt-doodle d2">✿</span><span class="lt-doodle d3">✦</span>
+              </div>
+              <button class="lt-next" id="lt-next">keep going ♡</button>
+            </div>
+            <div class="the-end" id="the-end"><b>still going</b><small>our story, season after season</small><span>♡</span></div>
+            <button class="cr-skip" id="cr-skip">skip ›</button>
+          </div>
+
+          <!-- a reason that's a little poem opens big, on its own note -->
+          <div class="poem" id="poem" aria-hidden="true">
+            <div class="poem-card">
+              <i class="ftape"></i>
+              <small id="poem-num"></small>
+              <div class="poem-lines" id="poem-lines"></div>
+              <span class="poem-heart">♥</span>
+              <button class="poem-close" id="poem-close">close ♡</button>
+            </div>
+          </div>
+        </div>
+      </div>
+      <div class="curtain left" id="curtain-l"></div>
+      <div class="curtain right" id="curtain-r"></div>
+    </div>
+
+    <div class="beam" id="beam"></div>
+
+    <div class="reactions" id="reactions"></div>
+
+    <div class="seats">
+      <div class="seat-row r-back"><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i></div>
+      <div class="seat-row r-front">
+        <i class="side"></i>
+        <i class="mochi-seat"><span class="mochi" id="mochi"></span><span class="mochi-talk" id="mochi-talk"></span></i>
+        <i></i>
+        <i class="couple-seat"><span class="person him" id="him"></span></i>
+        <i class="couple-seat"><span class="person her" id="her"></span></i>
+        <i></i>
+        <i class="side"></i>
+        <span class="couple-heart" id="couple-heart">♥</span>
+        <span class="couple-talk" id="couple-talk"></span>
+      </div>
+    </div>
+
+    <div class="react-bar" id="react-bar">
+      <button data-r="heart" aria-label="Send hearts">💗</button>
+      <button data-r="popcorn" aria-label="Throw popcorn">🍿</button>
+      <button data-r="cry" aria-label="Happy tears">🥹</button>
+      <button data-r="clap" aria-label="Clap">👏</button>
+    </div>
+
+    <button class="again" id="again">↺ watch it again</button>
+    <button class="music-btn" id="music-btn" aria-label="Music" aria-expanded="false">♪</button>
+    <div class="music-panel" id="music-panel" role="group" aria-label="Music controls">
+      <button class="mp-play" id="mp-play" aria-label="Pause music">❚❚</button>
+      <span class="mp-icon" id="mp-icon" aria-hidden="true">🔉</span>
+      <input class="mp-vol" id="mp-vol" type="range" min="0" max="100" step="1" aria-label="Music volume" />
+      <b class="mp-val" id="mp-val">10%</b>
+      <button class="mp-next" id="mp-next" aria-label="Next song" title="next song">⏭</button>
+    </div>
+  </section>
+
+  <!-- "now playing" card: YouTube's own player, kept visible (drag it by the top bar) -->
+  <div class="np-card" id="np-card">
+    <div class="np-grip"><span class="np-dot"></span><b>now playing</b><span class="np-notes">♪ ♫</span></div>
+    <div class="np-player"><div id="yt-player"></div></div>
+  </div>
+
+  <!-- the cover slideshow, big and full screen -->
+  <div class="reel-full" id="reel-full" aria-hidden="true">
+    <video id="reel-full-v" muted playsinline loop></video>
+    <p class="rf-title" id="rf-title"></p>
+    <button class="rf-close" id="rf-close" aria-label="Close">✕</button>
+  </div>
+
+  <canvas id="fx"></canvas>
+  <audio id="song" preload="auto"></audio>
+
+  <script src="assets/media/media.js"></script>
+  <script src="script.js"></script>
+</body>
+</html>

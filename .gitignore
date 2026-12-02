@@ -1,0 +1,8 @@
+# originals and old design backups stay on this computer only
+Images/
+backup/
+backup-*/
+node_modules/
+*.log
+.DS_Store
+Thumbs.db
