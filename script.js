@@ -274,6 +274,35 @@ let ducked = false;   // true while one of your videos is playing
 // the song dips while a video plays, and comes back after (never louder than her setting)
 function duck(on) { ducked = on; fadeSong(on ? Math.min(VIDEO_VOL, songVol / 100) : songVol / 100); }
 
+/* iPhones/iPads ignore a web page's volume setting (the song always plays at full volume), so there the song
+   is sent through a Web Audio volume knob instead, which they do respect. Everywhere else the plain volume is used. */
+const volumeWorks = (() => { try { const a = new Audio(); a.volume = .5; return a.volume === .5; } catch { return false; } })();
+const useKnob = !volumeWorks || /[?&]knob\b/.test(location.search);   // ?knob forces it (for testing on a laptop)
+let songKnob = null;
+function connectKnob() {
+  if (!useKnob || songKnob || ytId) return;
+  try {
+    // keep playing when the phone is on silent (iOS 16.4+), like normal music would
+    if (navigator.audioSession) navigator.audioSession.type = "playback";
+    const ctx = audio();
+    songKnob = ctx.createGain();
+    songKnob.gain.value = songLevel();
+    ctx.createMediaElementSource(song).connect(songKnob).connect(ctx.destination);
+    song.volume = 1;
+    if (ctx.state !== "running") ctx.resume().catch(() => {});
+  } catch { songKnob = null; }
+}
+// wake the sound back up if the phone paused it (a call, the lock screen, switching apps)
+const wakeAudio = () => { if (actx && actx.state !== "running" && songWanted) actx.resume().catch(() => {}); };
+document.addEventListener("pointerdown", wakeAudio);
+document.addEventListener("visibilitychange", () => { if (!document.hidden) wakeAudio(); });
+function songLevel() { return ducked ? Math.min(VIDEO_VOL, songVol / 100) : songVol / 100; }   // what the song should be at now
+function setSongLevel(v) {
+  if (songKnob) { songKnob.gain.cancelScheduledValues(0); songKnob.gain.value = v; }
+  else song.volume = Math.max(0, Math.min(1, v));
+}
+const getSongLevel = () => (songKnob ? songKnob.gain.value : song.volume);
+
 function isPlaying() { return ytId ? (ytReady && yt.getPlayerState?.() === 1) : !song.paused; }
 function syncMusic() {
   const on = isPlaying();
@@ -289,7 +318,8 @@ function playSong() {
     if (ytReady) { yt.setVolume(songVol); yt.playVideo(); }
     return;
   }
-  song.volume = ducked ? Math.min(VIDEO_VOL, songVol / 100) : songVol / 100;
+  connectKnob();   // (needs her tap, which this always comes from)
+  setSongLevel(songLevel());
   song.play().then(syncMusic).catch(syncMusic);
 }
 function pauseSong() {
@@ -307,8 +337,8 @@ function fadeSong(to, ms = 600) {
     const step = (t) => { if (run !== fadeRun) return; const k = Math.min(1, (t - t0) / ms); yt.setVolume(Math.round(from + (target - from) * k)); if (k < 1) requestAnimationFrame(step); };
     return requestAnimationFrame(step);
   }
-  const from = song.volume, t0 = performance.now();
-  const step = (t) => { if (run !== fadeRun) return; const k = Math.min(1, (t - t0) / ms); song.volume = from + (to - from) * k; if (k < 1) requestAnimationFrame(step); };
+  const from = getSongLevel(), t0 = performance.now();
+  const step = (t) => { if (run !== fadeRun) return; const k = Math.min(1, (t - t0) / ms); setSongLevel(from + (to - from) * k); if (k < 1) requestAnimationFrame(step); };
   requestAnimationFrame(step);
 }
 
@@ -360,8 +390,8 @@ function showVolume() {
 function setVolume(v) {
   songVol = Math.max(0, Math.min(100, Math.round(v)));
   fadeRun++;   // stop any fade in progress
-  const now = ducked ? Math.min(VIDEO_VOL, songVol / 100) : songVol / 100;
-  if (ytId) { if (ytReady) yt.setVolume(Math.round(now * 100)); } else song.volume = now;
+  const now = songLevel();
+  if (ytId) { if (ytReady) yt.setVolume(Math.round(now * 100)); } else setSongLevel(now);
   try { localStorage.setItem("music-volume", songVol); } catch {}
   showVolume();
 }
