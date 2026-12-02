@@ -255,7 +255,7 @@ body:has(#theater.active) .floaties { display: none; }
 /* seats */
 .seats { position: absolute; left: 0; right: 0; bottom: 0; z-index: 6; display: flex; flex-direction: column; align-items: center; pointer-events: none; transition: filter 2s; }
 #theater.dim .seat-row i::after { content: ""; position: absolute; inset: 0; border-radius: inherit; background: rgba(40, 10, 26, .5); pointer-events: none; }
-#theater.dim .person { filter: brightness(.82); }
+#theater.dim .person { filter: brightness(.9); }
 #theater.dim .mochi { filter: brightness(.93) saturate(.95); }
 .seat-row { display: flex; justify-content: center; gap: 10px; }
 .seat-row i { position: relative; width: 110px; height: 60px; border-radius: 40px 40px 10px 10px; background: linear-gradient(180deg, #f8a3c0, #e57ea3); box-shadow: inset 0 6px 0 rgba(255, 255, 255, .3); }

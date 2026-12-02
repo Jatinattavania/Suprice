@@ -277,7 +277,9 @@ function duck(on) { ducked = on; fadeSong(on ? Math.min(VIDEO_VOL, songVol / 100
 /* iPhones/iPads ignore a web page's volume setting (the song always plays at full volume), so there the song
    is sent through a Web Audio volume knob instead, which they do respect. Everywhere else the plain volume is used. */
 const volumeWorks = (() => { try { const a = new Audio(); a.volume = .5; return a.volume === .5; } catch { return false; } })();
-const useKnob = !volumeWorks || /[?&]knob\b/.test(location.search);   // ?knob forces it (for testing on a laptop)
+// every iPhone/iPad browser (Safari, Chrome, …) is Safari inside, so they always get the knob
+const isApple = /iP(hone|ad|od)/.test(navigator.userAgent) || (/Macintosh/.test(navigator.userAgent) && navigator.maxTouchPoints > 1);
+const useKnob = !volumeWorks || isApple || /[?&]knob\b/.test(location.search);   // ?knob forces it (for testing on a laptop)
 let songKnob = null;
 function connectKnob() {
   if (!useKnob || songKnob || ytId) return;
@@ -290,7 +292,7 @@ function connectKnob() {
     ctx.createMediaElementSource(song).connect(songKnob).connect(ctx.destination);
     song.volume = 1;
     if (ctx.state !== "running") ctx.resume().catch(() => {});
-  } catch { songKnob = null; }
+  } catch (e) { songKnob = null; knobError = e.name + " " + e.message; }
 }
 // wake the sound back up if the phone paused it (a call, the lock screen, switching apps)
 const wakeAudio = () => { if (actx && actx.state !== "running" && songWanted) actx.resume().catch(() => {}); };
@@ -302,6 +304,19 @@ function setSongLevel(v) {
   else song.volume = Math.max(0, Math.min(1, v));
 }
 const getSongLevel = () => (songKnob ? songKnob.gain.value : song.volume);
+let knobError = "";
+// open the site with ?debug to see what the sound is doing (handy for checking on a phone)
+if (/[?&]debug\b/.test(location.search)) {
+  const box = document.createElement("pre");
+  box.style.cssText = "position:fixed;left:4px;top:4px;z-index:99;margin:0;padding:6px 8px;border-radius:8px;background:rgba(0,0,0,.75);color:#fff;font:11px/1.35 monospace;pointer-events:none;white-space:pre";
+  document.body.append(box);
+  setInterval(() => {
+    box.textContent = [`site v${document.querySelector('script[src^="script.js"]')?.src.split("v=")[1] || "?"}  ${isApple ? "iPhone/iPad" : "other"}`,
+      `volume setting works: ${volumeWorks}  knob: ${useKnob ? (songKnob ? "on" : "off") : "not needed"}`,
+      `sound engine: ${actx ? actx.state : "none"}${knobError ? "  error: " + knobError : ""}`,
+      `slider ${songVol}%  ${songKnob ? "knob " + songKnob.gain.value.toFixed(2) : "volume " + song.volume.toFixed(2)}  ${song.paused ? "paused" : "playing"}`].join("\n");
+  }, 500);
+}
 
 function isPlaying() { return ytId ? (ytReady && yt.getPlayerState?.() === 1) : !song.paused; }
 function syncMusic() {
@@ -959,10 +974,18 @@ function personSVG(who) {
         <path d="M50 48 q10 -5 20 0 M48 58 q12 -4 24 0" stroke="#3a2b33" stroke-width="1.6" fill="none" stroke-linecap="round" opacity=".8"/>
         <path d="M42 58 C 42 45 49 35 60 33 C 71 35 78 45 78 58" ${rim}/>
       </g>
-      <!-- his arm, resting along the seat behind her -->
-      <path d="M98 113 C 118 105 140 104 162 108 C 182 111 197 112 209 114" stroke="#2c2140" stroke-width="13" fill="none" stroke-linecap="round"/>
-      <path d="M100 107 C 120 99 141 98 162 102 C 182 105 196 106 207 108" ${rim} stroke-opacity=".35"/>
-      <ellipse cx="213" cy="115" rx="7" ry="6" fill="#a8735f"/>
+      <!-- his arm around her: up from his shoulder, over her back, hand resting on her far shoulder -->
+      <g class="arm">
+        <path d="M99 109 C 110 99 130 94 154 94 C 178 94 196 100 206 110" stroke="#1a1224" stroke-opacity=".35" stroke-width="17" fill="none" stroke-linecap="round" transform="translate(0 3)"/>
+        <path d="M99 109 C 110 99 130 94 154 94 C 178 94 196 100 206 110" stroke="#4a3a66" stroke-width="15" fill="none" stroke-linecap="round"/>
+        <path d="M102 102 C 112 93 131 88.5 154 88.5 C 176 88.5 193 94 202 102" stroke="#ffc6da" stroke-opacity=".7" stroke-width="2.2" fill="none" stroke-linecap="round"/>
+        <path d="M196 101.5 L 202 116" stroke="#3a2d52" stroke-width="2" stroke-linecap="round"/>
+        <g transform="translate(209 115) rotate(35)">
+          <path d="M-8 -6 C -2 -10 7 -8 9 -2 C 11 5 8 12 2 13 C -4 14 -9 9 -10 3 Z" fill="#b98270"/>
+          <path d="M-5 8 q0 6 -2 9 M-1 10 q1 6 -1 9 M3 10 q2 5 1 8" stroke="#b98270" stroke-width="3.6" fill="none" stroke-linecap="round"/>
+          <path d="M-6 -5 C -1 -8 6 -7 8 -2" stroke="#ffd9c9" stroke-opacity=".7" stroke-width="1.4" fill="none" stroke-linecap="round"/>
+        </g>
+      </g>
     </svg>`;
   }
   // her: long, black, curly hair over a soft mauve top
