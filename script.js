@@ -25,6 +25,7 @@ const CONFIG = {
   cover: "assets/media/us-03.jpg",
   // slideshow of every photo + video that plays silently behind the cover ("" = just the photo)
   coverVideo: "assets/media/cover-reel.mp4",
+  coverVideoPhone: "assets/media/cover-reel-phone.mp4",   // the same slideshow, upright, for phones (smaller file)
   // the same slideshow made for full screen (every photo fills the screen), same timing as the cover one:
   fullVideoWide: "assets/media/full-reel-wide.mp4",   // laptops / phones held sideways
   fullVideoTall: "assets/media/full-reel-tall.mp4",   // phones held upright
@@ -436,10 +437,25 @@ function coverReel() {
   if (!v) return;
   if (reelOpen) { v.pause(); return; }   // the big full-screen copy is playing instead
   const on = $("#scr-browse").classList.contains("active") && !document.hidden;
-  if (!v.src && (on || $("#scr-intro").classList.contains("active"))) v.src = v.dataset.src;   // starts loading during the opening logo
+  if (!v.getAttribute("src") && (on || $("#scr-intro").classList.contains("active"))) setCoverSrc(v);   // starts loading during the opening logo
   if (on) v.play().catch(() => {}); else v.pause();
 }
 document.addEventListener("visibilitychange", coverReel);
+// phones held upright get the upright version of the cover slideshow (same timing, so it can swap mid-way)
+function coverSrc() {
+  const s = $("#screen");
+  return CONFIG.coverVideoPhone && s.clientHeight > s.clientWidth ? CONFIG.coverVideoPhone : CONFIG.coverVideo;
+}
+function setCoverSrc(v, t = 0) {
+  const src = coverSrc();
+  v.classList.toggle("phone", src === CONFIG.coverVideoPhone);
+  v.src = src;
+  if (t) v.addEventListener("loadedmetadata", () => { try { v.currentTime = t; } catch {} coverReel(); }, { once: true });
+}
+addEventListener("resize", () => {
+  const v = $("#bb-img video");
+  if (v && v.getAttribute("src") && v.getAttribute("src") !== coverSrc()) setCoverSrc(v, v.currentTime);
+});
 
 function mochiSay(text, ms = 3200) {
   const t = $("#mochi-talk");
@@ -499,7 +515,7 @@ function renderHome() {
     v.loop = true;
     v.playsInline = true;
     v.preload = "auto";
-    v.dataset.src = CONFIG.coverVideo;     // loaded the first time the home page shows
+    // its file is picked and loaded the first time the home page shows (see coverReel)
     v.setAttribute("muted", "");
     v.setAttribute("playsinline", "");
     v.addEventListener("playing", () => v.classList.add("on"), { once: true });
@@ -599,15 +615,23 @@ function openPlayer(i, autoplay) {
   showItem(i);
 }
 
-function showItem(i) {
+function showItem(i, dir = 0) {
   const items = ITEMS();
   clearTimeout(autoTimer);
+  if (i < 0) {   // already on the first one: a little bump instead
+    const m = $("#pl-media");
+    m.classList.add("snap"); m.style.transform = ""; m.style.opacity = "";
+    return;
+  }
   stopVideo();
-  if (i >= items.length) return auto ? startCredits() : openHome();
-  cur = Math.max(0, i);
+  if (i >= items.length) return auto ? startCredits() : openHome(cur);
+  cur = i;
   const it = items[cur];
   const media = $("#pl-media");
   media.innerHTML = "";
+  // slide in from the side she swiped towards
+  media.classList.remove("snap", "from-r", "from-l");
+  if (dir) { void media.offsetWidth; media.classList.add(dir > 0 ? "from-r" : "from-l"); }
   const pl = $("#scr-player");
   pl.classList.toggle("video", it.kind === "video");
 
@@ -653,24 +677,59 @@ function stopVideo() {
   if (v) { v.pause(); duck(false); }
 }
 
-$("#pl-next").addEventListener("click", () => showItem(cur + 1));
-$("#pl-prev").addEventListener("click", () => showItem(cur - 1));
+$("#pl-next").addEventListener("click", () => showItem(cur + 1, 1));
+$("#pl-prev").addEventListener("click", () => showItem(cur - 1, -1));
 $("#pl-back").addEventListener("click", () => { clearTimeout(autoTimer); stopVideo(); auto = false; openHome(cur); });
+
+/* swipe in the player: the picture follows the finger; let go far/fast enough and the next one slides in.
+   Sideways = next / previous (photos and videos), down = back to the home page. */
 (() => {
-  let x0 = null;
-  const pl = $("#scr-player");
-  pl.addEventListener("pointerdown", (e) => { x0 = e.clientX; });
-  pl.addEventListener("pointerup", (e) => {
-    if (x0 === null || pl.classList.contains("video")) return;
-    const dx = e.clientX - x0;
-    if (Math.abs(dx) > 50) showItem(cur + (dx < 0 ? 1 : -1));
-    x0 = null;
+  const pl = $("#scr-player"), media = $("#pl-media");
+  let sx = null, sy = 0, dx = 0, dy = 0, axis = null, pid = null, t0 = 0;
+  const move = (x, y, k = 1) => { media.style.transform = `translate(${x}px, ${y}px) scale(${k})`; media.style.opacity = String(1 - Math.min(.5, Math.abs(x) / pl.clientWidth * .6)); };
+  pl.addEventListener("pointerdown", (e) => {
+    if (e.button > 0 || e.target.closest("button")) return;
+    // on a video, leave the bottom strip to the video's own play / seek bar
+    if (pl.classList.contains("video") && e.clientY > pl.getBoundingClientRect().bottom - 70) return;
+    sx = e.clientX; sy = e.clientY; dx = dy = 0; axis = null; pid = e.pointerId; t0 = performance.now();
+    media.classList.remove("snap");
   });
+  pl.addEventListener("pointermove", (e) => {
+    if (sx === null || e.pointerId !== pid) return;
+    dx = e.clientX - sx; dy = e.clientY - sy;
+    if (!axis) {
+      if (Math.hypot(dx, dy) < 10) return;
+      axis = Math.abs(dx) > Math.abs(dy) ? "x" : "y";
+      try { pl.setPointerCapture(pid); } catch {}
+    }
+    if (axis === "x") move(dx, 0);
+    else if (dy > 0) move(0, dy * .7, 1 - Math.min(dy, 400) / 1600);
+  });
+  const end = (e) => {
+    if (sx === null || e.pointerId !== pid) return;
+    sx = null;
+    const fast = Math.abs(axis === "x" ? dx : dy) / Math.max(1, performance.now() - t0) > .45;   // a quick flick counts too
+    if (e.type === "pointerup" && axis === "x" && (Math.abs(dx) > pl.clientWidth * .2 || (fast && Math.abs(dx) > 35))) {
+      media.style.transform = ""; media.style.opacity = "";
+      showItem(cur + (dx < 0 ? 1 : -1), dx < 0 ? 1 : -1);
+      return;
+    }
+    if (e.type === "pointerup" && axis === "y" && (dy > 120 || (fast && dy > 50))) {
+      media.style.transform = ""; media.style.opacity = "";
+      return $("#pl-back").click();
+    }
+    // not far enough: spring back
+    media.classList.add("snap");
+    media.style.transform = ""; media.style.opacity = "";
+    if (!axis && e.type === "pointerup") playerTap();
+  };
+  pl.addEventListener("pointerup", end);
+  pl.addEventListener("pointercancel", end);
 })();
 document.addEventListener("keydown", (e) => {
   if (!$("#scr-player").classList.contains("active")) return;
-  if (e.key === "ArrowRight") showItem(cur + 1);
-  if (e.key === "ArrowLeft") showItem(cur - 1);
+  if (e.key === "ArrowRight") showItem(cur + 1, 1);
+  if (e.key === "ArrowLeft") showItem(cur - 1, -1);
   if (e.key === "Escape") $("#pl-back").click();
 });
 
@@ -1011,25 +1070,25 @@ function likeCurrent(force) {
   }
 }
 $("#pl-like").addEventListener("click", () => likeCurrent());
-(() => {
-  let last = 0;
-  $("#pl-media").addEventListener("pointerup", () => {
-    const now = performance.now();
-    if (now - last < 320 && ITEMS()[cur]?.kind === "photo") {
-      const d = $("#dbl-heart");
-      d.classList.remove("pop"); void d.offsetWidth; d.classList.add("pop");
-      likeCurrent(true);
-      last = 0;
-    } else last = now;
-  });
-})();
+// double-tap a photo to love it (the taps are detected by the swipe handler in the player)
+let lastTap = 0;
+function playerTap() {
+  const now = performance.now();
+  if (now - lastTap < 320 && ITEMS()[cur]?.kind === "photo") {
+    const d = $("#dbl-heart");
+    d.classList.remove("pop"); void d.offsetWidth; d.classList.add("pop");
+    likeCurrent(true);
+    lastTap = 0;
+  } else lastTap = now;
+}
 
-/* ---------- drag any row sideways; it stretches at the ends and springs back ---------- */
+/* ---------- drag any row sideways with the mouse; it stretches at the ends and springs back ----------
+   (on phones the row scrolls by itself, with the phone's own smooth swipe + momentum) */
 function makeDraggable(track) {
   let x0 = null, s0 = 0, moved = false, pull = 0, vx = 0, lastX = 0, lastT = 0, pid = null;
   const setPull = (p) => { pull = p; track.style.setProperty("--pull", p.toFixed(1) + "px"); };
   track.addEventListener("pointerdown", (e) => {
-    if (e.button !== 0) return;
+    if (e.button !== 0 || e.pointerType !== "mouse") return;
     x0 = lastX = e.clientX; s0 = track.scrollLeft; moved = false; vx = 0; lastT = performance.now(); pid = e.pointerId;
     track.classList.remove("spring");
   });
