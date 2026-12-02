@@ -169,7 +169,12 @@ function photo(src, alt, cls = "") {
   const im = new Image();
   im.alt = alt || "";
   if (cls) im.className = cls;
-  im.onerror = () => im.replaceWith(placeholder(src));
+  // a hiccup on a slow connection shouldn't show "missing": try again twice before giving up
+  let tries = 0;
+  im.onerror = () => {
+    if (++tries <= 2) setTimeout(() => (im.src = src + (src.includes("?") ? "&" : "?") + "retry=" + tries), 800 * tries);
+    else im.replaceWith(placeholder(src));
+  };
   im.loading = "lazy";        // only load pictures when they scroll near the screen
   im.decoding = "async";
   im.src = src;
@@ -659,7 +664,9 @@ function showItem(i, dir = 0) {
     v.playsInline = true;
     v.autoplay = true;
     if (it.thumb) v.poster = it.thumb;
+    let tries = 0;
     v.addEventListener("error", () => {
+      if (++tries <= 2) { setTimeout(() => { if (v.isConnected) { v.src = it.video + "?retry=" + tries; v.play().catch(() => {}); } }, 800 * tries); return; }   // try again before giving up
       v.replaceWith(placeholder(it.video));
       if (auto) autoTimer = setTimeout(() => showItem(cur + 1), 2500);
     });
