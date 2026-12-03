@@ -974,17 +974,18 @@ function personSVG(who) {
         <path d="M50 48 q10 -5 20 0 M48 58 q12 -4 24 0" stroke="#3a2b33" stroke-width="1.6" fill="none" stroke-linecap="round" opacity=".8"/>
         <path d="M42 58 C 42 45 49 35 60 33 C 71 35 78 45 78 58" ${rim}/>
       </g>
-      <!-- his arm around her: up from his shoulder, over her back, hand resting on her far shoulder -->
+      <!-- his arm around her: out of his shoulder (same sleeve as his top), low across her back at shoulder height,
+           tapering to the wrist, hand resting on her far shoulder with the fingers over it -->
       <g class="arm">
-        <path d="M99 109 C 110 99 130 94 154 94 C 178 94 196 100 206 110" stroke="#1a1224" stroke-opacity=".35" stroke-width="17" fill="none" stroke-linecap="round" transform="translate(0 3)"/>
-        <path d="M99 109 C 110 99 130 94 154 94 C 178 94 196 100 206 110" stroke="#4a3a66" stroke-width="15" fill="none" stroke-linecap="round"/>
-        <path d="M102 102 C 112 93 131 88.5 154 88.5 C 176 88.5 193 94 202 102" stroke="#ffc6da" stroke-opacity=".7" stroke-width="2.2" fill="none" stroke-linecap="round"/>
-        <path d="M196 101.5 L 202 116" stroke="#3a2d52" stroke-width="2" stroke-linecap="round"/>
-        <g transform="translate(209 115) rotate(35)">
-          <path d="M-8 -6 C -2 -10 7 -8 9 -2 C 11 5 8 12 2 13 C -4 14 -9 9 -10 3 Z" fill="#b98270"/>
-          <path d="M-5 8 q0 6 -2 9 M-1 10 q1 6 -1 9 M3 10 q2 5 1 8" stroke="#b98270" stroke-width="3.6" fill="none" stroke-linecap="round"/>
-          <path d="M-6 -5 C -1 -8 6 -7 8 -2" stroke="#ffd9c9" stroke-opacity=".7" stroke-width="1.4" fill="none" stroke-linecap="round"/>
-        </g>
+        <defs><linearGradient id="him-arm" gradientUnits="userSpaceOnUse" x1="0" y1="101" x2="0" y2="150"><stop offset="0" stop-color="#3d2f52"/><stop offset="1" stop-color="#231a31"/></linearGradient></defs>
+        <path d="M122 106 C 150 102 175 103 201 108.5 L 202 121.5 C 175 116.5 150 116 124 120 Z" fill="#140c1c" fill-opacity=".28" transform="translate(0 2.5)"/>
+        <path d="M97 111.5 C 120 103.5 165 101 201 108 L 202 120 C 166 114.5 128 116 103 128 C 97 125 94 117 97 111.5 Z" fill="url(#him-arm)"/>
+        <path d="M112 106 C 138 100.5 168 100.5 199 106.5" stroke="#ffc6da" stroke-opacity=".55" stroke-width="1.8" fill="none" stroke-linecap="round"/>
+        <path d="M197 107.5 C 199.5 111 200 116 199 120.5" stroke="#1c1428" stroke-opacity=".55" stroke-width="1.5" fill="none" stroke-linecap="round"/>
+        <!-- hand: cupped over her far shoulder -->
+        <path d="M198.5 107 C 206 103.5 214.5 105.5 218 111.5 C 221.5 117.5 220 126 215.5 130 C 212 133 206.5 132.5 204.5 128.5 C 203 125.5 200.5 123 198.5 120.5 Z" fill="#b98270"/>
+        <path d="M209.5 121 q2.2 4.5 1.2 9 M214 118.5 q2 4 1.8 8.5" stroke="#8f5d4e" stroke-opacity=".75" stroke-width="1.1" fill="none" stroke-linecap="round"/>
+        <path d="M201 108.5 C 207 106 213.5 107.5 216.5 112" stroke="#ffdccc" stroke-opacity=".8" stroke-width="1.5" fill="none" stroke-linecap="round"/>
       </g>
     </svg>`;
   }
