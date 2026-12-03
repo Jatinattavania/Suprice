@@ -974,20 +974,6 @@ function personSVG(who) {
         <path d="M50 48 q10 -5 20 0 M48 58 q12 -4 24 0" stroke="#3a2b33" stroke-width="1.6" fill="none" stroke-linecap="round" opacity=".8"/>
         <path d="M42 58 C 42 45 49 35 60 33 C 71 35 78 45 78 58" ${rim}/>
       </g>
-      <!-- his arm around her, the natural way: the upper arm rises out of his shoulder, a soft bend at the elbow,
-           the forearm lies across her upper back and his hand drapes over her far shoulder -->
-      <g class="arm">
-        <defs><linearGradient id="him-arm" gradientUnits="userSpaceOnUse" x1="0" y1="96" x2="0" y2="150"><stop offset="0" stop-color="#41325a"/><stop offset="1" stop-color="#231a31"/></linearGradient></defs>
-        <path d="M128 101.5 C 150 100.5 178 102 201 107.5 L 202 118.5 C 180 114.5 158 113 130 115 Z" fill="#120a18" fill-opacity=".3" transform="translate(0 2.5)"/>
-        <path d="M90 109 C 103 104 120 99 139 98.5 C 159 98 182 100 201 105 L 202 116 C 182 112 160 110.5 142 111.5 C 126 112.5 114 118 106 127 C 99 125 93 117 90 109 Z" fill="url(#him-arm)"/>
-        <path d="M107 104.2 C 119 100.2 130 98.8 140 98.5 C 160 98 182 100 199 104.4" stroke="#ffc6da" stroke-opacity=".55" stroke-width="1.7" fill="none" stroke-linecap="round"/>
-        <path d="M140.5 104 C 142 106.5 142.5 109 142 111" stroke="#1a1226" stroke-opacity=".5" stroke-width="1.2" fill="none" stroke-linecap="round"/>
-        <path d="M197.5 105 C 199.8 108.5 200.3 112.5 199.6 116" stroke="#1a1226" stroke-opacity=".55" stroke-width="1.4" fill="none" stroke-linecap="round"/>
-        <!-- hand over her far shoulder -->
-        <path d="M199 104 C 206 101.5 213.5 103.5 217 109 C 220 114 218.8 121 215 124.5 C 211.5 127.5 206 127 204 123.5 C 202.5 120.5 201 118 199.2 116 Z" fill="#b98270"/>
-        <path d="M209 116.5 q2.2 4.5 1.3 8.6 M213.6 114.2 q2 4 1.8 8.2" stroke="#8f5d4e" stroke-opacity=".75" stroke-width="1.1" fill="none" stroke-linecap="round"/>
-        <path d="M201 105.5 C 207 103.2 213 104.6 215.8 108.8" stroke="#ffdccc" stroke-opacity=".8" stroke-width="1.5" fill="none" stroke-linecap="round"/>
-      </g>
     </svg>`;
   }
   // her: long, black, curly hair over a soft mauve top
