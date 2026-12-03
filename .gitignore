@@ -6,3 +6,7 @@ node_modules/
 *.log
 .DS_Store
 Thumbs.db
+
+# screen recordings / videos dropped in the project folder (the site's videos live in assets/media)
+/*.mp4
+/*.mov
