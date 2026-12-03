@@ -535,7 +535,7 @@ body:has(#theater.active) .floaties { display: none; }
 /* lean together (head on shoulder) */
 .r-front.lean .him .head { transform: rotate(8deg) translateX(6px); }
 .r-front.lean .her .head { transform: rotate(-20deg) translate(-16px, 8px); }
-.r-front.lean .her { translate: -8px 0; transition: translate .8s ease; }
+.r-front.lean .her { translate: -3px 0; transition: translate .8s ease; }
 .r-front.jump .person { animation: personHop .55s cubic-bezier(.3, 1.6, .5, 1); }
 .r-front.jump .her { animation-delay: .08s; }
 @keyframes personHop { 40% { transform: translateY(-14px); } }
