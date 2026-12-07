@@ -60,13 +60,19 @@ the main character, always.`,
 
   // "Things I Wanna Say" row — each card flips to show one
   reasons: [
+    // note 1: a shayari — opens big, like notes 8 and 9
+    {
+      short: "a shayari, just for you 😍",
+      poem: `Ab Samjha Main Teri Rukhsar Pe til ka Matlab,
+Daulat Husn Pe darban betha rkha hai 😍❤️`,
+    },
     "the way your eyes light up when you laugh",
     "you make ordinary days feel like a movie",
     "your kindness, to everyone, always",
     "you put up with my terrible jokes",
     "you are that \"nothing\" when people ask me what I'm thinking about",
     "every plan is better with you in it",
-    // reason 7: a little note — opens big, like reason 8
+    // note 8: a little note — opens big, like note 9
     {
       short: "a little note, just for you 💌",
       poem: `You are in my heart,
@@ -75,7 +81,7 @@ you shall be in there forever.
 My greatest wish is that you are happy when you think of me,
 I am when I think of you.`,
     },
-    // reason 8: a little poem — { short: what the card says, poem: the full text (opens big on a note) }
+    // note 9: a little poem — { short: what the card says, poem: the full text (opens big on a note) }
     {
       short: "a little poem, just for you 💌",
       poem: `Tera saamne aana hi kaafi hai dil dhadkaane ko,
