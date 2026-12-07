@@ -106,6 +106,21 @@ Tera naam hi kaafi hai meri dhadkan badhaane ko`,
 
 /* ========================================================= */
 
+// Secret reset: open the site with ?reset and this phone/laptop forgets everything it remembered
+// (claimed tickets, unsent notifications, music volume), so it's fresh, like the first visit.
+if (new URLSearchParams(location.search).has("reset")) {
+  ["love-tickets-claimed", "notify-outbox", "music-volume"].forEach((k) => { try { localStorage.removeItem(k); } catch {} });
+  const q = new URLSearchParams(location.search); q.delete("reset");
+  history.replaceState(null, "", location.pathname + (q.size ? "?" + q : "") + location.hash);
+  addEventListener("DOMContentLoaded", () => {
+    const t = document.createElement("div");
+    t.textContent = "✨ all fresh: every ticket is unclaimed again";
+    t.style.cssText = "position:fixed;left:50%;top:18px;translate:-50% 0;z-index:99999;padding:10px 16px;border-radius:999px;background:#fff;color:#7a2d52;font:600 14px system-ui,sans-serif;box-shadow:0 6px 24px #0003;transition:opacity .6s";
+    document.body.append(t);
+    setTimeout(() => { t.style.opacity = "0"; setTimeout(() => t.remove(), 700); }, 3500);
+  });
+}
+
 const $ = (s) => document.querySelector(s);
 const rand = (a, b) => a + Math.random() * (b - a);
 const wait = (ms) => new Promise((r) => setTimeout(r, ms));
