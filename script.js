@@ -58,7 +58,7 @@ and every little moment with you.
 Here's to another year of you —
 the main character, always.`,
 
-  // "Reasons I Love You" row — each card flips to show one
+  // "Things I Wanna Say" row — each card flips to show one
   reasons: [
     "the way your eyes light up when you laugh",
     "you make ordinary days feel like a movie",
@@ -97,6 +97,11 @@ Tera naam hi kaafi hai meri dhadkan badhaane ko`,
     { icon: "🧋", title: "surprise treat", note: "delivered when you least expect it" },
     { icon: "😴", title: "lazy day together", note: "blankets, snacks, zero plans" },
   ],
+  // When she claims a ticket you get a notification on your phone (free, through ntfy.sh):
+  // install the free "ntfy" app, tap +, and subscribe to exactly this name. ("" = no notifications)
+  notifyTopic: "nikku-tickets-54a52d8ec7527220",
+  // ...and an email from your Google Form "Love tickets" (its answer address # the "Ticket" question). ("" = off)
+  notifyForm: "https://docs.google.com/forms/d/e/1FAIpQLSd4xqqF617Uc_F3WuXSfpnxqk7GJ5WP7WuBYcn97HJtbrz4KA/formResponse#entry.1818440808",
 };
 
 /* ========================================================= */
@@ -1197,7 +1202,7 @@ function renderReasons() {
     f.className = "flip";
     f.style.cssText = `--g1:${g1};--g2:${g2};--paper:${paper};--tape:${tape};--tilt:${[-3, 2, -1.5, 3, -2.5, 1.5][i % 6]}deg`;
     f.innerHTML = `<span class="flip-in">
-        <span class="flip-f"><i class="ftape"></i><small>reason</small><b>${i + 1}</b><span class="ficon">${icons[i % icons.length]}</span><em>tap me</em></span>
+        <span class="flip-f"><i class="ftape"></i><small>note</small><b>${i + 1}</b><span class="ficon">${icons[i % icons.length]}</span><em>tap me</em></span>
         <span class="flip-b"><i class="ftape"></i><span class="bnum">#${i + 1}</span><p></p><span class="bheart">♥</span></span>
       </span>`;
     const poem = typeof r === "object" && r.poem;
@@ -1217,7 +1222,7 @@ function renderReasons() {
 /* ---------- a reason that's a poem, shown big ---------- */
 function openPoem(i) {
   const r = CONFIG.reasons[i];
-  $("#poem-num").textContent = `reason #${i + 1}`;
+  $("#poem-num").textContent = `note #${i + 1}`;
   const box = $("#poem-lines");
   box.innerHTML = "";
   let n = 0;
@@ -1241,6 +1246,58 @@ function closePoem() {
 $("#poem-close").addEventListener("click", closePoem);
 $("#poem").addEventListener("click", (e) => { if (e.target.id === "poem") closePoem(); });   // tap outside the note
 addEventListener("keydown", (e) => { if (e.key === "Escape") closePoem(); });
+
+/* ---------- tell you when she claims a ticket: ntfy.sh push + your Google Form (email) ----------
+   Each message waits in an outbox on her device until every service has taken it, so if she's
+   offline (or closes the page straight away) it's sent the next time the site is open.
+   If one service fails, only that one is tried again (no double messages on the other). */
+const OUTBOX_KEY = "notify-outbox";
+const readOutbox = () => { try { return JSON.parse(localStorage.getItem(OUTBOX_KEY)) || []; } catch { return []; } };
+const writeOutbox = (box) => { try { localStorage.setItem(OUTBOX_KEY, JSON.stringify(box)); } catch {} };
+const NOTIFY_SENDERS = {
+  // no custom headers: a plain POST, so the browser sends it straight away without asking first
+  async ntfy(m) {
+    const r = await fetch("https://ntfy.sh/", { method: "POST",
+      body: JSON.stringify({ topic: CONFIG.notifyTopic, title: m.title, message: `${m.message}\n(${m.at})`, tags: ["tickets", "heart"], priority: 4 }) });
+    return r.ok;
+  },
+  // Google doesn't let a page read the form's answer, but the send itself fails when she's offline
+  async form(m) {
+    const [url, field] = CONFIG.notifyForm.split("#");
+    await fetch(url, { method: "POST", mode: "no-cors", body: new URLSearchParams({ [field]: `${m.title} (claimed ${m.at})` }) });
+    return true;
+  },
+};
+const notifyChannels = () => [CONFIG.notifyTopic && "ntfy", CONFIG.notifyForm && "form"].filter(Boolean);
+function notifyMe(title, message) {
+  const todo = notifyChannels();
+  if (!todo.length) return;
+  const test = /^(localhost|127\.|192\.168\.)/.test(location.hostname);   // your own testing at home is marked
+  const box = readOutbox();
+  box.push({ id: Date.now() + "-" + Math.random().toString(36).slice(2, 7), todo, title: (test ? "[test] " : "") + title, message,
+    at: new Date().toLocaleString("en-GB", { day: "numeric", month: "short", hour: "2-digit", minute: "2-digit" }) });
+  writeOutbox(box);
+  flushOutbox();
+}
+let flushing = false;
+async function flushOutbox() {
+  if (flushing) return;
+  flushing = true;
+  for (const m of readOutbox()) {
+    for (const ch of m.todo || ["ntfy"]) {
+      let ok = false;
+      try { ok = NOTIFY_SENDERS[ch] && await NOTIFY_SENDERS[ch](m); } catch { /* offline or blocked: try again later */ }
+      if (!ok) continue;
+      // this service has it: cross it off (and drop the message once every service has it)
+      writeOutbox(readOutbox().map((x) => x.id === m.id ? { ...x, todo: (x.todo || ["ntfy"]).filter((c) => c !== ch) } : x).filter((x) => x.todo.length));
+    }
+  }
+  flushing = false;
+}
+flushOutbox();
+window.addEventListener("online", flushOutbox);
+document.addEventListener("visibilitychange", () => { if (!document.hidden) flushOutbox(); });
+setInterval(() => { if (readOutbox().length) flushOutbox(); }, 30000);
 
 /* ---------- love tickets: tap to claim, stays claimed ---------- */
 const TICKET_KEY = "love-tickets-claimed";
@@ -1286,6 +1343,7 @@ function renderTickets() {
       SFX.chime();
       burst(e.clientX, e.clientY, 16);
       mochiSay(`ticket claimed: ${t.title} 🎟️ screenshot it & cash it in!`, 3400);
+      notifyMe(`${t.icon} Ticket claimed: ${t.title}`, `${CONFIG.name} just claimed love ticket no. ${i + 1}: "${t.title}" (${t.note}).`);
       if (Object.keys(saved).length === CONFIG.tickets.length) { coupleTalk("all of them? deal. 💗", 3200); heartPop(); }
     });
     track.append(el);
