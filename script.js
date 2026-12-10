@@ -45,18 +45,47 @@ const CONFIG = {
     ["special thanks", "the universe, for you"],
   ],
 
+  // how the letter is signed at the very end
+  signature: "yours, Idiot ♡",
   // your letter rolls at the end of the credits
   letter:
 `Happy birthday, my love 💗
 
-If my life was a movie, you'd be my favourite scene,
-the one I'd rewind and watch a thousand times.
+Nikku ab mai kya hi bolu
+what you are to me
+i have said this many times
+how much I love you
+and how much I like you
 
-Thank you for every laugh, every hug,
-and every little moment with you.
+You are one of the best thing
+that happened to me
+in a good way and a bad way
+you have made me happy
+you trust me when one else do
+thank you
 
-Here's to another year of you —
-the main character, always.`,
+also and thanks for this day
+that you born
+and i got best person in my life
+who i love so much
+
+Thank you for being with me
+when i am annoying
+and faltu baate karu
+or tujhe pura din bs tang karu
+aur please gussa na hua kar
+mai preshan hojta hu
+and this what bad part is
+jo mene upr likha tha 😜
+
+and If my life was a movie,
+you'd be my favourite scene,
+the one I'd rewind
+and watch a thousand times.
+
+Once again happy birthday
+my cutoo baby
+I love you so much ❤️`,
 
   // "Things I Wanna Say" row — each card flips to show one
   reasons: [
@@ -66,8 +95,25 @@ the main character, always.`,
       poem: `Ab Samjha Main Teri Rukhsar Pe til ka Matlab,
 Daulat Husn Pe darban betha rkha hai 😍❤️`,
     },
-    "the way your eyes light up when you laugh",
-    "you make ordinary days feel like a movie",
+    // note 2: opens big, like note 1
+    {
+      short: "everything you are 💗",
+      poem: `You are beautiful, giving, gentle,
+idiotically and deliciously feminine,
+sexy, wonderfully intelligent,
+and wonderfully silly as well.`,
+    },
+    // note 3: opens big, like notes 1 and 2
+    {
+      short: "things I love 💞",
+      poem: `I love listing and watch you,
+your beautiful voice, your beauty
+To argue with you,
+to laugh with you,
+to show you things
+and share things with you,
+and to explore you wonderful body`,
+    },
     "your kindness, to everyone, always",
     "you put up with my terrible jokes",
     "you are that \"nothing\" when people ask me what I'm thinking about",
@@ -840,7 +886,7 @@ function renderCredits() {
     lines.append(p);
   });
   $("#lt-paper").addEventListener("click", finishTyping);
-  $("#lt-sign").textContent = `yours, ${CONFIG.from} ♡`;
+  $("#lt-sign").textContent = CONFIG.signature || `yours, ${CONFIG.from} ♡`;
   $("#lt-next").addEventListener("click", endCredits);
 }
 
@@ -883,6 +929,7 @@ let typingDone = false;
 function resetTyping() {
   clearTimeout(letterTimer);
   typingDone = false;
+  $("#lt-scroll").scrollTop = 0;
   document.querySelectorAll(".lt-line").forEach((l) => {
     l.classList.remove("now");
     l.querySelector(".typed").textContent = "";
@@ -895,15 +942,31 @@ function keyTap() {
   tone(1800 + Math.random() * 500, { dur: .03, vol: .025, type: "square" });
 }
 
+/* the letter scrolls inside the paper: keep the line being written in view, fade the bottom while there is more */
+function letterMore() {
+  const sc = $("#lt-scroll");
+  // (only once it is all written: while typing, the paper below the pen is still blank)
+  $("#lt-paper").classList.toggle("more", typingDone && sc.scrollTop + sc.clientHeight < sc.scrollHeight - 4);
+}
+$("#lt-scroll").addEventListener("scroll", letterMore, { passive: true });
+function followPen(line) {
+  const sc = $("#lt-scroll");
+  const bottom = line.offsetTop + line.offsetHeight;
+  // keep the pen near the bottom, so the page is always full of writing (it moves up one line at a time)
+  if (bottom > sc.scrollTop + sc.clientHeight * .9) sc.scrollTo({ top: bottom - sc.clientHeight * .9, behavior: "smooth" });
+}
+
 function typeLetter() {
   const sc = $("#scr-credits");
   const lines = [...document.querySelectorAll(".lt-line")];
   let li = 0, ci = 0;
+  letterMore();
   const step = () => {
     if (!sc.classList.contains("letter") || typingDone) return;
     const line = lines[li];
-    if (!line) return finishTyping();
+    if (!line) { finishTyping(); const sc = $("#lt-scroll"); setTimeout(() => sc.scrollTo({ top: sc.scrollHeight, behavior: "smooth" }), 300); return; }   // show the signature
     lines.forEach((l) => l.classList.toggle("now", l === line));
+    if (ci === 0) followPen(line);
     const chars = [...line.dataset.text];
     if (ci >= chars.length) {
       // end of the line: a little pause, like thinking what to write next
@@ -936,6 +999,7 @@ function finishTyping() {
     l.querySelector(".rest").textContent = "";
   });
   scene.classList.add("signed");
+  setTimeout(letterMore, 700);
   SFX.chime();
   heartPop();
 }
